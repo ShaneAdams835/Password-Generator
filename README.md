@@ -20,6 +20,7 @@ This project demonstrates the development and quality assurance of a web applica
 - [Running the Application](#-running-the-application)
 - [Running the Tests](#-running-the-tests)
 - [Test Reports and Coverage](#-test-reports-and-coverage)
+- [Project Roadmap](#-project-roadmap)
 - [API Endpoint](#-api-endpoint)
 - [Security Considerations](#-security-considerations)
 - [Future Improvements](#-future-improvements)
@@ -38,6 +39,8 @@ Users can customize password length and choose from four character categories:
 - Special characters
 
 The application validates user inputs, generates passwords using Python's cryptographically secure `secrets` module, and provides functionality to copy generated passwords to the clipboard.
+
+It also estimates password strength and entropy based on password length and character diversity, displaying the results through a visual strength indicator.
 
 Beyond application development, this project focuses on applying software testing principles and practices throughout the development lifecycle.
 
@@ -72,11 +75,26 @@ The testing process includes:
 - Maximum password length: **64 characters**.
 - Default password length: **12 characters**.
 
+### Password Strength Estimation
+
+- Estimate password strength based on length and character diversity.
+- Calculate estimated entropy in bits.
+- Classify passwords into four strength levels:
+  - Weak
+  - Moderate
+  - Strong
+  - Very Strong
+- Display a visual strength indicator after successful password generation.
+- Reset the strength indicator when password generation fails.
+
+*Note: The strength and entropy values are simplified theoretical estimates, not a comprehensive security assessment.*
+
 ### User Interface
 
 - Simple and intuitive browser-based interface.
 - Real-time password length updates.
 - Copy generated passwords to the clipboard.
+- Visual password strength indicator.
 - Success and validation messages.
 - Input validation and error handling.
 
@@ -114,6 +132,7 @@ It provides the interface through which users:
 - Select character categories.
 - Request password generation.
 - View generated passwords.
+- View estimated password strength and entropy.
 - Copy passwords to the clipboard.
 
 JavaScript handles user interactions and communicates with the Flask backend through HTTP requests.
@@ -127,13 +146,16 @@ It is responsible for:
 - Receiving password generation requests.
 - Validating incoming data.
 - Calling the password generation module.
-- Returning generated passwords or appropriate error responses.
+- Calculating password strength and estimated entropy.
+- Returning generated passwords and strength information or appropriate error responses.
 
 ### 3. Password Generation Module
 
 The password generation logic is maintained separately in `password_generator.py`.
 
 It uses Python's `secrets` module to generate cryptographically secure random selections.
+
+The module also contains the password strength estimation logic, which calculates estimated entropy and assigns a strength classification.
 
 Separating this logic from the Flask application makes it easier to maintain and independently test the core functionality.
 
@@ -143,9 +165,10 @@ Separating this logic from the Flask application makes it easier to maintain and
 2. The frontend sends the configuration to the Flask backend.
 3. The backend validates the request.
 4. The password generation module generates a password.
-5. The backend returns the result as a JSON response.
-6. The frontend displays the generated password.
-7. The user can copy the password to the clipboard.
+5. The backend estimates password strength and entropy.
+6. The backend returns the results as a JSON response.
+7. The frontend displays the generated password and strength indicator.
+8. The user can copy the password to the clipboard.
 
 ---
 
@@ -206,6 +229,8 @@ Some of the key business rules include:
 | BR-06 | Password generation must use Python's `secrets` module. |
 | BR-07 | Generated passwords must not be stored or logged. |
 | BR-08 | Every selected character category must be represented at least once. |
+| BR-09 | Password strength estimation must consider password length and character diversity. |
+| BR-10 | Password entropy must be estimated and returned in bits. |
 
 For the complete list of requirements and acceptance criteria, refer to:
 
@@ -230,6 +255,7 @@ Areas covered include:
 - Error message handling.
 - Clipboard functionality.
 - Password regeneration.
+- Password strength indicator behavior.
 - Basic UI behavior.
 
 ### 2. Unit Testing
@@ -245,6 +271,9 @@ The tests focus on:
 - Exclusion of unselected character categories.
 - Invalid input handling.
 - Boundary conditions.
+- Password strength estimation.
+- Entropy calculation.
+- Strength classification.
 
 **Testing techniques applied:**
 
@@ -264,6 +293,7 @@ The tests cover:
 - Invalid request payloads.
 - Missing configuration data.
 - Invalid password generation configurations.
+- Password strength and entropy in successful responses.
 - Appropriate HTTP status codes and responses.
 
 ### 4. UI Automation Testing
@@ -281,6 +311,9 @@ The UI automation suite validates:
 - Clipboard functionality.
 - Complete password generation and copy workflows.
 - Password regeneration using the same configuration.
+- Password strength indicator visibility.
+- Password strength and entropy information.
+- Strength indicator reset when password generation fails.
 
 Explicit waits are used where necessary to synchronize test execution with browser interactions and application responses.
 
@@ -444,7 +477,41 @@ The HTML coverage report is generated inside the `htmlcov/` directory.
 
 Open `htmlcov/index.html` in a browser to explore the report.
 
+**Latest recorded coverage results:**
+
+| Module | Coverage |
+|---|---:|
+| `password_generator.py` | 100% |
+| `app.py` | 95% |
+| **Overall** | **99%** |
+
+The uncovered line in `app.py` belongs to the `app.run(debug=True)` entry-point block, which is not executed when the module is imported by the test suite.
+
 **Note:** Python code coverage measures the execution of the backend Python modules. It does not measure JavaScript or CSS coverage.
+
+---
+
+## 🗺️ Project Roadmap
+
+### Completed
+- [x] Password generation using Python's `secrets` module.
+- [x] Customizable password length.
+- [x] Character category selection.
+- [x] Input validation and error handling.
+- [x] Copy generated passwords to clipboard.
+- [x] Password strength estimation.
+- [x] Entropy estimation and strength classification.
+- [x] Visual password strength indicator.
+- [x] Unit, integration, and UI automation tests.
+- [x] Test documentation and coverage reporting.
+
+### Planned
+- [ ] Introduce configurable password complexity rules.
+- [ ] Add support for excluding ambiguous characters.
+- [ ] Improve accessibility and responsive UI testing.
+- [ ] Add cross-browser UI automation.
+- [ ] Integrate automated test execution through GitHub Actions.
+- [ ] Expand negative test scenarios.
 
 ---
 
@@ -478,11 +545,13 @@ The application exposes an endpoint for password generation.
 
 ```json
 {
-    "password": "Example123ABC"
+    "password": "Example123ABC",
+    "strength": "Strong",
+    "entropy": 71.5
 }
 ```
 
-The actual generated password will be random.
+The values above are illustrative. The actual generated password, strength classification, and entropy depend on the generated password.
 
 **Error Response:**
 
@@ -519,7 +588,6 @@ The following practices are implemented:
 
 Potential enhancements for future iterations include:
 
-- Add password strength estimation.
 - Introduce configurable password complexity rules.
 - Add support for excluding ambiguous characters.
 - Improve accessibility and responsive UI testing.
@@ -529,5 +597,4 @@ Potential enhancements for future iterations include:
 
 ---
 
-**Focus Areas:** Python Development | Manual Testing | Test Automation | Selenium | pytest | Software Quality Assurance
-
+**Focus Areas:** Python Development | Flask | Manual Testing | Test Automation | Selenium | pytest | Software Quality Assurance
