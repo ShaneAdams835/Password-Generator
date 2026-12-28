@@ -1,7 +1,7 @@
 
 import secrets
 import string
-
+import math
 
 MIN_PASSWORD_LENGTH = 8
 MAX_PASSWORD_LENGTH = 64
@@ -80,3 +80,49 @@ def generate_password(length, options):
     secrets.SystemRandom().shuffle(password_characters)
 
     return "".join(password_characters)
+
+
+def estimate_password_strength(password):
+    """
+    Estimate password strength using password length and
+    character diversity.
+
+    Returns:
+        dict: Estimated entropy and password strength.
+
+    Raises:
+        ValueError: If the password is invalid.
+    """
+
+    if not isinstance(password, str) or not password:
+        raise ValueError("Password must be a non-empty string.")
+
+    character_pool_size = 0
+
+    if any(character in string.ascii_uppercase for character in password):
+        character_pool_size += 26
+
+    if any(character in string.ascii_lowercase for character in password):
+        character_pool_size += 26
+
+    if any(character in string.digits for character in password):
+        character_pool_size += 10
+
+    if any(character in CHARACTER_SETS["symbols"] for character in password):
+        character_pool_size += len(CHARACTER_SETS["symbols"])
+
+    entropy = len(password) * math.log2(character_pool_size)
+
+    if entropy < 40:
+        strength = "Weak"
+    elif entropy < 60:
+        strength = "Moderate"
+    elif entropy < 80:
+        strength = "Strong"
+    else:
+        strength = "Very Strong"
+
+    return {
+        "strength": strength,
+        "entropy": round(entropy, 2)
+    }
