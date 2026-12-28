@@ -64,6 +64,81 @@ body {
     font-size: 14px;
 }
 
+
+/* Password Strength Indicator */
+
+.strength-section {
+    margin-top: -10px;
+    margin-bottom: 25px;
+}
+
+.strength-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+#strength-label {
+    font-weight: bold;
+}
+
+.strength-bar {
+    display: flex;
+    gap: 5px;
+    margin-bottom: 8px;
+}
+
+.strength-segment {
+    flex: 1;
+    height: 6px;
+    background: #e5e7eb;
+    border-radius: 5px;
+    transition: background-color 0.3s ease;
+}
+
+#strength-entropy {
+    font-size: 12px;
+    color: #777;
+    text-align: right;
+}
+
+/* Strength Levels */
+
+.strength-weak #strength-label {
+    color: #dc2626;
+}
+
+.strength-weak .strength-segment:nth-child(1) {
+    background: #dc2626;
+}
+
+.strength-moderate #strength-label {
+    color: #d97706;
+}
+
+.strength-moderate .strength-segment:nth-child(-n+2) {
+    background: #d97706;
+}
+
+.strength-strong #strength-label {
+    color: #2563eb;
+}
+
+.strength-strong .strength-segment:nth-child(-n+3) {
+    background: #2563eb;
+}
+
+.strength-very-strong #strength-label {
+    color: #15803d;
+}
+
+.strength-very-strong .strength-segment {
+    background: #15803d;
+}
+
 button {
     cursor: pointer;
     border: none;

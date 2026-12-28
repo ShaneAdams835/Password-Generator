@@ -8,12 +8,53 @@ const copyButton = document.getElementById("copy-btn");
 const passwordOutput = document.getElementById("password-output");
 const message = document.getElementById("message");
 
+// Password strength elements
+const strengthSection = document.getElementById("strength-section");
+const strengthLabel = document.getElementById("strength-label");
+const strengthEntropy = document.getElementById("strength-entropy");
+
 const characterOptions = {
     uppercase: document.getElementById("uppercase"),
     lowercase: document.getElementById("lowercase"),
     numbers: document.getElementById("numbers"),
     symbols: document.getElementById("symbols")
 };
+
+
+// Reset the password strength indicator.
+function resetStrengthIndicator() {
+    strengthSection.hidden = true;
+
+    strengthSection.classList.remove(
+        "strength-weak",
+        "strength-moderate",
+        "strength-strong",
+        "strength-very-strong"
+    );
+
+    strengthLabel.textContent = "";
+    strengthEntropy.textContent = "";
+}
+
+
+// Display password strength information.
+function displayStrengthIndicator(strength, entropy) {
+    const strengthClass = `strength-${strength.toLowerCase().replace(/\s+/g, "-")}`;
+
+    strengthSection.classList.remove(
+        "strength-weak",
+        "strength-moderate",
+        "strength-strong",
+        "strength-very-strong"
+    );
+
+    strengthSection.classList.add(strengthClass);
+
+    strengthLabel.textContent = strength;
+    strengthEntropy.textContent = `Estimated entropy: ${entropy} bits`;
+
+    strengthSection.hidden = false;
+}
 
 
 // Update the displayed password length.
@@ -43,6 +84,7 @@ generateButton.addEventListener("click", async () => {
     if (!Object.values(options).some(selected => selected)) {
         passwordOutput.value = "";
         copyButton.disabled = true;
+        resetStrengthIndicator();
 
         displayMessage(
             "Please select at least one character category.",
@@ -51,10 +93,13 @@ generateButton.addEventListener("click", async () => {
 
         return;
     }
+
     passwordOutput.value = "";
+    copyButton.disabled = true;
+    resetStrengthIndicator();
+
     generateButton.disabled = true;
     generateButton.textContent = "Generating...";
-    copyButton.disabled = true;
 
     try {
 
@@ -80,12 +125,19 @@ generateButton.addEventListener("click", async () => {
         passwordOutput.value = result.password;
         copyButton.disabled = false;
 
+        // Display password strength information.
+        displayStrengthIndicator(
+            result.strength,
+            result.entropy
+        );
+
         displayMessage("Password generated successfully!", "success");
 
     } catch (error) {
 
         passwordOutput.value = "";
         copyButton.disabled = true;
+        resetStrengthIndicator();
 
         displayMessage(error.message, "error");
 
@@ -118,4 +170,3 @@ copyButton.addEventListener("click", async () => {
     }
 
 });
-
