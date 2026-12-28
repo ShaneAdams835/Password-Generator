@@ -1,7 +1,9 @@
-
 from flask import Flask, jsonify, render_template, request
 
-from password_generator import generate_password
+from password_generator import (
+    generate_password,
+    estimate_password_strength
+)
 
 
 app = Flask(__name__)
@@ -30,8 +32,12 @@ def generate():
 
         password = generate_password(length, options)
 
+        strength_result = estimate_password_strength(password)
+
         return jsonify({
-            "password": password
+            "password": password,
+            "strength": strength_result["strength"],
+            "entropy": strength_result["entropy"]
         }), 200
 
     except ValueError as error:
